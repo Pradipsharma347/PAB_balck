@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        request.auth.token.email == 'rijalbigyan1@gmail.com'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Collections ---
+
+    // Users
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && 
+        incoming().keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        incoming().role == 'user' && // Force standard user role on creation
+        incoming().createdAt == request.time;
+      allow update: if isOwner(userId) && 
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email']) &&
+        incoming().createdAt == existing().createdAt; // Immutable field
+      allow list, delete: if isAdmin();
+    }
+
+    // Services, Portfolio, Blog, Pricing, Testimonials (Read-Only Public, Admin-Write)
+    match /services/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /portfolios/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /blog_posts/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /pricing_plans/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /testimonials/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Contacts (Create Public, List Admin)
+    match /contacts/{id} {
+      allow create: if 
+        incoming().name.size() > 0 && incoming().name.size() <= 100 &&
+        incoming().email.matches('^.+@.+$') &&
+        incoming().message.size() > 0 && incoming().message.size() <= 5000 &&
+        incoming().submittedAt == request.time;
+      allow list, get, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // Newsletters
+    match /newsletters/{id} {
+      allow create: if 
+        incoming().email.matches('^.+@.+$') &&
+        incoming().subscribedAt == request.time;
+      allow list, get, delete: if isAdmin();
+      allow update: if false;
+    }
+  }
+}

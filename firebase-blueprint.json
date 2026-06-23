@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "App user with role-based access",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Offered digital services",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "startingPrice": { "type": "number" },
+        "processSteps": { "type": "array" },
+        "benefits": { "type": "array" },
+        "icon": { "type": "string" }
+      },
+      "required": ["title", "description"]
+    },
+    "Portfolio": {
+      "title": "Portfolio",
+      "description": "Completed projects",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "techStack": { "type": "array" },
+        "category": { "type": "string" },
+        "link": { "type": "string" }
+      },
+      "required": ["title", "description", "category"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Article or update",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "slug": { "type": "string" },
+        "content": { "type": "string" },
+        "excerpt": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": { "type": "array" },
+        "authorId": { "type": "string" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "featuredImage": { "type": "string" }
+      },
+      "required": ["title", "slug", "content", "authorId"]
+    },
+    "PricingPlan": {
+      "title": "PricingPlan",
+      "description": "Service pricing packages",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "price": { "type": "string" },
+        "features": { "type": "array" },
+        "isRecommended": { "type": "boolean" },
+        "buttonText": { "type": "string" }
+      },
+      "required": ["name", "price", "features"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Client feedback",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "company": { "type": "string" },
+        "content": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "rating": { "type": "number" }
+      },
+      "required": ["name", "content"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "Contact form submissions",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "message": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message"]
+    },
+    "Newsletter": {
+      "title": "Newsletter",
+      "description": "Newsletter subscribers",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "users": {
+        "schema": "User",
+        "description": "System users"
+    },
+    "services": {
+        "schema": "Service",
+        "description": "List of company services"
+    },
+    "portfolios": {
+        "schema": "Portfolio",
+        "description": "Showcase of projects"
+    },
+    "blog_posts": {
+        "schema": "BlogPost",
+        "description": "Articles and news"
+    },
+    "pricing_plans": {
+        "schema": "PricingPlan",
+        "description": "Tiers for services"
+    },
+    "testimonials": {
+        "schema": "Testimonial",
+        "description": "Client reviews"
+    },
+    "contacts": {
+        "schema": "Contact",
+        "description": "Customer messages"
+    },
+    "newsletters": {
+        "schema": "Newsletter",
+        "description": "Email subscriber list"
+    }
+  }
+}
